@@ -5,10 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>초대장</title>
 <!-- 카톡/DM 미리보기용 (나중에 수정) -->
-<meta property="og:title" content="제 1회 스잡알 고등학교 동창회 💾">
+<meta property="og:title" content="제 2회 스잡알 고등학교 동창회 💾">
 <meta property="og:description" content="얘들아 반,,,반갑? 초면에 반갑다. 잘 지냈니?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sportsjobalio.github.io/">
+<meta property="og:image" content="https://sportsjobalio.github.io/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.0/dist/galmuri.css">
 <style>
+  /* 스크롤바 숨김 (스크롤은 그대로 됨) */
+  html,*{scrollbar-width:none;-ms-overflow-style:none}
+  *::-webkit-scrollbar{display:none;width:0;height:0}
   :root{
     --desk:#1f55d6; --face:#c0c0c0; --hi:#fff; --lo:#808080; --dk:#000;
     --navy:#000080; --navy2:#1084d0; --ink:#000;
@@ -88,17 +97,17 @@
 
   /* 편지 봉투 */
   .envelope{
-    position:relative; width:200px; height:132px; margin:6px auto 16px; perspective:700px;
+    position:relative; width:200px; height:132px; margin:6px auto 16px; isolation:isolate;
     background:none; border:0; cursor:pointer; font-family:var(--font);
   }
-  .env-back{position:absolute;inset:0;background:#e8d9a8;border:2px solid #000}
+  .env-back{position:absolute;inset:0;z-index:0;background:#e8d9a8;border:2px solid #000}
   .letter{
-    position:absolute; left:10px; right:10px; top:10px; bottom:10px; background:#fff; border:2px solid #000;
+    position:absolute; z-index:1; left:10px; right:10px; top:10px; bottom:10px; background:#fff; border:2px solid #000;
     display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:bold; color:#4585e9; letter-spacing:1px; white-space:nowrap;
     transition:transform 2.4s cubic-bezier(.45,0,.25,1) 1.2s;
   }
   .env-front{
-    position:absolute; inset:0; background:#f2e7bd; border:2px solid #000;
+    position:absolute; z-index:2; inset:0; background:#f2e7bd; border:2px solid #000;
     clip-path:polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
   }
   .env-front::before{ /* 아래쪽 V 접힘선 */
@@ -107,16 +116,16 @@
       linear-gradient(to top left, transparent calc(50% - 1px), #000 calc(50% - 1px) 50%, transparent 50%) right bottom/50% 52% no-repeat;
     opacity:.0;
   }
-  .vline{position:absolute;inset:0;background:#000;pointer-events:none;
+  .vline{position:absolute;z-index:3;inset:0;background:#000;pointer-events:none;
     clip-path:polygon(0 0,50% 52%,100% 0,100% 4px,50% calc(52% + 5px),0 4px)}
   .flap{
     position:absolute; left:0; right:0; top:0; height:56%; background:#f7edc8;
-    clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top center; z-index:3;
+    clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top center; z-index:4;
     transition:transform 1.1s cubic-bezier(.5,0,.3,1), z-index 0s .55s;
     filter:drop-shadow(0 2px 0 #000);
   }
   .heart img{display:block;width:46px;height:auto;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.35))}
-  .heart{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:4;font-size:26px;color:#e02020;text-shadow:1px 1px #000;transition:opacity .2s}
+  .heart{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:5;font-size:26px;color:#e02020;text-shadow:1px 1px #000;transition:opacity .2s}
     body.open .heart{opacity:0}
   body.open .flap{opacity:0;transition:opacity .3s}
   .letter img{display:block;width:80%;max-width:150px;height:auto}
@@ -155,7 +164,7 @@
   .addr{margin:8px 2px;line-height:1.7;text-align:center}
   .addr b{display:block;font-size:15px;color:#000080}
   .mapbody .row2{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:2px 0 6px}
-  .mapbody .btn{padding:9px 12px;font-size:13px}
+  .mapbody .btn{padding:9px 12px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;box-sizing:border-box}
   .note{text-align:center;font-size:11px;color:#555}
   /* 안내사항 팝업 */
   .infopaper{padding:12px 12px 6px;background:#fff}
@@ -163,8 +172,14 @@
   .infolist dt{font-weight:bold;color:#000080;border-bottom:1px dotted #999;padding-bottom:6px}
   .infolist dd{border-bottom:1px dotted #999;padding-bottom:6px;word-break:keep-all}
   .notetext{padding:4px 2px 10px;font-size:15px;line-height:1.8}
-  .notetext .nline{font-size:17px;margin-bottom:14px;color:#000080}
-  .notetext .nmsg{color:#555;word-break:keep-all}
+  .dots{display:inline-flex;align-items:center;gap:6px;margin-left:8px;position:relative;top:-3px}
+  .dot{display:block;flex-shrink:0;width:18px;height:18px;border-radius:50%;border:2px solid #000;box-shadow:inset -2px -2px 0 rgba(0,0,0,.25),inset 2px 2px 0 rgba(255,255,255,.45)}
+  .notetext .nline{font-size:17px;margin-bottom:14px;color:#000080;display:flex;align-items:center;flex-wrap:wrap;line-height:1.4}
+  .notetext .nmsg{color:#222;word-break:keep-all;line-height:1.7}
+  .notetext .nstrong{font-weight:bold;margin-top:16px}
+  .notetext .nsmall{font-size:13px}
+  .notetext .frow{display:flex;align-items:flex-start}
+  .notetext .nfee{font-size:14px;line-height:1.8}
   /* 오류창 팝업 */
   .err{position:fixed;left:50%;top:50%;width:min(88vw,320px);z-index:80;display:none;transform:translate(-50%,-50%)}
   .err.show{display:block;animation:pop2 .25s steps(3)}
@@ -247,22 +262,22 @@
 <!-- 2) 초대장 내용 (아래 문구는 전부 예시 — 나중에 수정) -->
 <section class="desk2">
   <div class="win mail">
-    <div class="title"><span>✉ 스잡알고 제1회 동창회 - 받은 편지</span><span class="btns"><span class="tbtn">_</span><span class="tbtn">□</span><span class="tbtn">x</span></span></div>
+    <div class="title"><span>✉ 스잡알고 제2회 동창회 - 받은 편지</span><span class="btns"><span class="tbtn">_</span><span class="tbtn">□</span><span class="tbtn">x</span></span></div>
     <div class="menu"><span>파일</span><span>편집</span><span>보기</span><span>도움말</span></div>
     <div class="meta">
       <div><b>보낸이:</b>스잡알고 총무</div>
       <div><b>제 목:</b>얘들아 반,,,반갑? 동창회 합니다</div>
     </div>
     <div class="sunken content">
-      <div class="marquee"><span>★☆ 제 1회 스잡알 고등학교 동창회 ★☆ 전원 집합 ★☆ 안 오면 서운함 ★☆</span></div>
-      <h1>제 1회<br>스잡알 고등학교<br>동창회</h1>
+      <div class="marquee"><span>★☆ 제 2회 스잡알 고등학교 동창회 ★☆ 전원 집합 ★☆ 안 오면 서운함 ★☆</span></div>
+      <h1>제 2회<br>스잡알 고등학교<br>동창회</h1>
       <div class="dday">동창회까지 <b id="dday">D-00</b></div>
-      <div class="photo"><div class="school"><span class="bell">🏫</span><em>SEJOB-AL HIGH SCHOOL</em><small>since 1999 · 제 1회 졸업</small></div></div>
+      <div class="photo"><div class="school"><span class="bell">🏫</span><em>SPORTSJOBALIO</em><small>2027 스포츠산업 네트워킹 DAY</small></div></div>
       <p class="text">
         얘들아 반,,,반갑? 초면에 반갑다.<br>
         잘 지냈니?
       </p>
-      <div class="when">2026. 12. 26 (토) PM 6:00</div>
+      <div class="when">2026. 12. 26 (토) PM 5:00</div>
       <div class="where"><b>칼스버그 비어라운지</b><br>서울 중구 을지로15길 32</div>
       <div class="row">
         <a class="btn" href="#" id="infoBtn" onclick="return false">필독사항</a>
@@ -401,8 +416,9 @@
   <div class="mapbody">
     <div class="sunken infopaper">
       <div class="notetext">
-        <p class="nline"><b>드레스코드 : 000</b></p>
-        <p class="nmsg">((멘트))</p>
+        <p class="nline"><b>드레스코드 : RED or GREEN</b><span class="dots"><i class="dot" style="background:#e02020"></i><i class="dot" style="background:#2fa84f"></i></span></p>
+        <p class="nmsg nsmall">다양한 분야의 스포츠 실무자들과<br>인사를 나누고, 서로의 경험을 공유하며<br>새로운 인연을 만들어보세요 :)</p>
+        <p class="nmsg nstrong nfee">- 참가비 : 30,000원<br><span class="frow"><span>- 입금 계좌 :&nbsp;</span><span>국민은행 665501-04-029232<br>스포츠잡알리오</span></span></p>
       </div>
     </div>
     <div class="row2"><button class="btn" data-iclose>확인</button></div>
@@ -418,10 +434,10 @@
 </div>
 
 <!-- 3) 작업표시줄 + 음악: 같은 폴더에 music.mp3 를 넣으면 플레이어가 나타나요 -->
-<audio id="bgm" src="music.mp3" preload="auto"></audio>
+<audio id="bgm" src="music.mp3" preload="metadata"></audio>
 <div class="taskbar">
   <div class="btn player" id="player" role="button" aria-label="소리 켜기/끄기">
-    <div class="eq"><i></i><i></i><i></i></div><span id="ptext">🔊 소리 ON</span>
+    <div class="eq"><i></i><i></i><i></i></div><span id="ptext">🔇 소리 OFF</span>
   </div>
   <div class="btn" id="replay" role="button" aria-label="처음부터 다시 보기" style="padding:3px 8px;font-size:12px">↻ 다시</div>
   <div class="task sunken">✉ 새 편지</div>
@@ -437,16 +453,23 @@
   const tick = () => { const d=new Date(); clock.textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
   tick(); setInterval(tick, 30000);
 
-  bgm.addEventListener('canplay', () => player.classList.add('has-audio'), {once:true});
+  bgm.addEventListener('loadedmetadata', () => player.classList.add('has-audio'), {once:true});
   bgm.addEventListener('error', () => player.classList.remove('has-audio'));
-  function sync(){ const on=!bgm.paused && !bgm.muted; player.classList.toggle('playing',on); ptext.textContent = bgm.muted?'🔇 소리 OFF':'🔊 소리 ON'; }
+  // 소리는 기본 꺼짐. 버튼을 눌러야 켜짐 (회사·공공장소에서 갑자기 소리가 나지 않게)
+  let wantSound = false;
+  function sync(){ player.classList.toggle('playing', wantSound && !bgm.paused); ptext.textContent = wantSound ? '🔊 소리 ON' : '🔇 소리 OFF'; }
   bgm.addEventListener('play', sync); bgm.addEventListener('pause', sync);
-  // 소리 켜기/끄기 (끄면 음소거, 다시 누르면 켜짐. 재생이 막혀 있었다면 이때 재생 시작)
-  player.addEventListener('click', () => {
-    bgm.muted = !bgm.muted;
-    if (!bgm.muted && bgm.paused) bgm.play().catch(()=>{});
+  function soundOn(){
+    wantSound = true; clearTimeout(gapT); gapT = null;
+    seekStart(); fadeIn();
+    bgm.play().catch(() => { wantSound = false; sync(); });
     sync();
-  });
+  }
+  function soundOff(){
+    wantSound = false; clearTimeout(gapT); gapT = null; clearInterval(fadeT);
+    bgm.pause(); sync();
+  }
+  player.addEventListener('click', () => wantSound ? soundOff() : soundOn());
 
   // ★ 후렴이 시작되는 위치(초). 노래를 들어보고 맞게 고치세요. 예: 1분 05초 → 65
   const START_AT = 0;   // 처음부터 재생
@@ -469,7 +492,7 @@
   let gapT = null;
   function restartLater(){
     clearTimeout(gapT);
-    gapT = setTimeout(() => { gapT = null; seekStart(); fadeIn(); bgm.play().catch(()=>{}); }, GAP_MS);
+    gapT = setTimeout(() => { gapT = null; if (!wantSound) return; seekStart(); fadeIn(); bgm.play().catch(()=>{}); }, GAP_MS);
   }
   setInterval(() => {
     if (bgm.paused || gapT) return;
@@ -484,7 +507,7 @@
   bgm.addEventListener('ended', () => { restartLater(); }); // 끝나면 후렴부터 다시
 
   // D-day (행사 날짜는 여기서 수정)
-  const EVENT = new Date('2026-12-26T18:00:00');
+  const EVENT = new Date('2026-12-26T17:00:00');
   const days = Math.ceil((EVENT - new Date()) / 86400000);
   document.getElementById('dday').textContent = days > 0 ? 'D-' + days : (days === 0 ? 'D-DAY!' : 'D+' + (-days));
 
@@ -513,13 +536,11 @@
     if (document.body.classList.contains('open')) return;
     document.body.classList.add('open');
     errTimer = setTimeout(() => err.classList.add('show'), 9500);
-    seekStart(); fadeIn();
-    bgm.play().catch(() => {});   // 터치가 재생 허용 제스처 역할
     setTimeout(() => window.scrollTo({top:0}), 50);
   }
   // 처음 상태(봉투 닫힘)로 되돌리기
   document.getElementById('replay').addEventListener('click', () => {
-    bgm.pause(); seekStart(); clearTimeout(gapT); gapT = null;
+    soundOff(); seekStart();
     clearTimeout(errTimer); err.classList.remove('show'); mapwin.classList.remove('show'); infowin.classList.remove('show');
     document.body.classList.remove('open');
     window.scrollTo({top:0});
